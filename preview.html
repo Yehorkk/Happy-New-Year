@@ -293,29 +293,36 @@ function place(g,p,x,y,angle,len,flip){
  const dx=p.tip[0]-p.base[0],dy=p.tip[1]-p.base[1],own=Math.atan2(dy,dx),k=len/Math.hypot(dx,dy);
  g.save();g.translate(x,y);g.rotate(angle);g.scale(k,flip?-k:k);g.rotate(-own);g.drawImage(p.img,-p.base[0],-p.base[1]);g.restore();
 }
-// основа из целых веток, отдельные веточки расставлены с равным шагом
+// основа из целых веток, отдельные веточки расставлены с равным шагом.
+// Линий две: задняя собрана иначе и поднята к самому краю экрана
 function drawLine(c) {
   if (!firs) return;
-  const k = lineScale(), r = seeded(31), end = W / k + 20;
-  const stem = (x) => 95 + Math.sin(x / 170) * 16 + Math.sin(x / 61) * 5;
+  const k = lineScale(), end = W / k + 20;
   c.save();
   c.scale(k, k);
   c.imageSmoothingQuality = "high";
   c.shadowColor = "rgba(0,0,0,.45)";
   c.shadowBlur = 10;
   c.shadowOffsetY = 6;
-  let i = 0;
-  for (const [step, len, light, off] of [[96, 230, .72, 48], [96, 200, 1, 0]]) {
-    c.filter = "brightness(" + light + ")";
-    for (let x = -96 + off; x < end; x += step, i++) {
-      const up = i % 2 === 0;
-      place(c, firs.base[i % 2], x, stem(x), up ? -r(.14, .3) : r(.22, .45), len * (up ? .82 : 1), up);
+  for (const line of [
+    { seed: 77, top: 12, shade: .78, shift: 55, turn: 1 },
+    { seed: 31, top: 95, shade: 1, shift: 0, turn: 0 },
+  ]) {
+    const r = seeded(line.seed);
+    const stem = (x) => line.top + Math.sin(x / 170 + line.turn * 2) * 16 + Math.sin(x / 61) * 5;
+    let i = line.turn;
+    for (const [step, len, light, off] of [[96, 230, .72, 48], [96, 200, 1, 0]]) {
+      c.filter = "brightness(" + light * line.shade + ")";
+      for (let x = -96 + off - line.shift; x < end; x += step, i++) {
+        const up = i % 2 === 0;
+        place(c, firs.base[i % 2], x, stem(x), up ? -r(.14, .3) : r(.22, .45), len * (up ? .82 : 1), up);
+      }
     }
-  }
-  c.filter = "none";
-  for (let x = 10, n = 0; x < end; x += 160, n++) {
-    const up = n % 2 === 0;
-    place(c, firs.sprigs[n % firs.sprigs.length], x, stem(x), up ? -r(.2, .32) : r(.26, .4), up ? 165 : 190, up);
+    c.filter = "brightness(" + line.shade + ")";
+    for (let x = 10 - line.shift, n = line.turn * 3; x < end; x += 160, n++) {
+      const up = n % 2 === 0;
+      place(c, firs.sprigs[n % firs.sprigs.length], x, stem(x), up ? -r(.2, .32) : r(.26, .4), up ? 165 : 190, up);
+    }
   }
   c.restore();
 }
