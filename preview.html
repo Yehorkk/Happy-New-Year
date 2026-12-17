@@ -178,20 +178,66 @@
 <script>
 // Предсказания: меняй, добавляй свои
 const WISHES = [
+  "You will receive only positive feedback from your clients",
+  "You will have only green numbers in every PCA",
+  "You will get only positive comments under your posts",
+  "Every client will approve everything on the first round",
+  "You will be a strategy queen 👑",
+  "You will be a social queen",
+  "You will be a content star ⭐",
+  "You will be a creative genius",
+  "You will be every client’s favourite",
+  "You will be a trendsetter",
+  "You will be your team’s sunshine ☀️",
+  "You will be an idea machine",
+  "You will shine in every meeting ✨",
+  "Your reach will grow with every post",
+  "Your impressions will pleasantly surprise you",
+  "The engagement rate on every post you work on will be impressively high",
+  "Your campaigns will beat their targets",
+  "Your organic posts will fly as high as paid ones",
+  "Your paid campaigns will launch smoothly and on time",
+  "Both clients and audiences will love your creatives",
+  "Your ideas will always find support",
+  "Fresh inspiration will find you when you need it",
+  "Your deadlines will be calm and comfortable",
+  "A client will say: «Wow, that’s exactly what we need!»",
+  "Your work will be noticed and valued",
+  "Remember that your team loves you, and we always have your back 🤍",
+  "An exciting new project is coming your way",
+  "A promotion will find you this year",
+  "Great news will find you very soon 💌",
+  "You will have many reasons to smile this year",
+  "Your coffee will be tasty and your mornings kind ☕",
+  "You will always be surrounded by warm people",
+  "Your quietest wish will come true ✨",
+  "A big warm hug is coming your way 🤍",
+  "Your dream trip is waiting for you ✈️",
+  "Your home will be your coziest place",
+  "You will find more time for yourself",
+  "Little joys will follow you every day",
+  "Things will turn out easier than you expect",
+  "You’re doing great. Keep going 🌷",
+  "This year will be very kind to you",
+  "Luck is already on its way to you 🍀",
+  "Treat yourself today, you deserve it",
+  "A Christmas movie and a blanket are calling you 🎄",
+  "Hot cocoa with marshmallows will fix today",
+  "A Christmas market walk will bring you a little magic",
+  "You shine brighter than holiday lights ✨",
+  "Someone is thinking of you right now",
+  "A happy surprise is hiding around the corner 🎁",
+  "The answer you’re looking for is closer than you think",
+  "A new hobby will steal your heart",
+  "You will find money in an old coat pocket",
+  "Say yes to the next adventure 🗺️",
+  "Someone’s compliment will make your whole week",
+  "The song you need will play at the perfect moment 🎶",
+  "This cookie believes in you. So should you 🥠",
   "One of your bold ideas will turn out to be brilliant",
-  "The trip you have long been dreaming of awaits you",
-  "Money will come from where you least expect it",
-  "Someone new will change your year for the better",
-  "Everything you put off will finally come easily",
-  "Your home will be warm, lively and very cosy",
-  "You will be noticed and truly appreciated",
-  "Health and energy will be with you all year",
   "A little miracle will happen on a perfectly ordinary Tuesday",
-  "Love is closer than it seems",
-  "You will learn what once seemed impossible",
-  "This year will make you laugh until you cry",
-  "An old wish will come true. Get ready to celebrate!",
   "Luck will follow you around like a fluffy cat",
+  "This year will make you laugh until you cry",
 ];
 
 const $ = (s) => document.querySelector(s);
@@ -1100,14 +1146,27 @@ function openCookie() {
   partHalves(0);
   motion = requestAnimationFrame(step);
 }
-let previous = -1, busy = false, timers = [];
+// Случайная колода: все 60 предсказаний выходят в случайном порядке без повторов,
+// потом колода перемешивается заново (первое новое не повторяет последнее)
+let previous = -1, deck = [];
+function nextWish() {
+  if (!deck.length) {
+    deck = WISHES.map((_, k) => k);
+    for (let k = deck.length - 1; k > 0; k--) {
+      const j = Math.floor(Math.random() * (k + 1));
+      [deck[k], deck[j]] = [deck[j], deck[k]];
+    }
+    if (deck[deck.length - 1] === previous) [deck[0], deck[deck.length - 1]] = [deck[deck.length - 1], deck[0]];
+  }
+  return deck.pop();
+}
+let busy = false, timers = [];
 const later = (ms, fn) => timers.push(setTimeout(fn, ms));
 
 cookie.addEventListener("click", () => {
   if (busy) return;
   busy = true;
-  let i;
-  do { i = Math.floor(rand(0, WISHES.length)); } while (i === previous);
+  const i = nextWish();
   previous = i;
 
   hint.style.opacity = 0;
