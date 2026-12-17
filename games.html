@@ -61,6 +61,11 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .result { animation: appear .4s ease-out; }
 @keyframes appear { from { transform: scale(.85); opacity: 0; } }
 
+.close-bar { max-width: 440px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 14px 0; display: flex; justify-content: flex-end; }
+.close-games { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 15px; padding: 9px 18px; border-radius: 999px; border: 2px solid #ffffff44; background: #ffffff14; }
+.close-games:active { transform: scale(.96); }
+.close-games:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
 </style>
 <style>
 .stage canvas.gn-canvas { width: min(100%, max(240px, calc((100dvh - 230px) * 360 / 440))); margin: 0 auto; border: 2px solid #e8c98a66; }
@@ -412,6 +417,7 @@ body[data-theme="walker"] .toast { top: 24%; }
 </style>
 </head>
 <body>
+<div class="close-bar"><a class="close-games" href="index.html">Close</a></div>
 <main id="app"></main>
 <script>
 const App = (() => {
